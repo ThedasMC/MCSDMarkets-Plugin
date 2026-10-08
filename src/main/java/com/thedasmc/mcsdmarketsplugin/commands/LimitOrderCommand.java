@@ -111,7 +111,7 @@ public class LimitOrderCommand extends BaseCommand {
                 }
 
                 player.sendMessage(Message.LIMIT_ORDER_CREATED.getText(new MessageVariable(Placeholder.QUANTITY, qty.toString()),
-                        new MessageVariable(Placeholder.PRICE, priceBigDecimal.toPlainString())));
+                        new MessageVariable(Placeholder.PRICE, priceBigDecimal.toPlainString()), new MessageVariable(Placeholder.ITEM, optionalMaterial.get().name())));
             }
         });
     }

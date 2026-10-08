@@ -80,8 +80,11 @@ public class MCSDMarkets extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        taskQueueRunner.shutdown();
-        persistenceManager.shutdown();
+        if (taskQueueRunner != null)
+            taskQueueRunner.shutdown();
+
+        if (persistenceManager != null)
+            persistenceManager.shutdown();
     }
 
     public MCSDMarketsAPI getMcsdMarketsAPI() {
