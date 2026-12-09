@@ -18,7 +18,7 @@ import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import static com.thedasmc.mcsdmarketsplugin.util.PlayerVirtualItemUtil.createSamplePlayerVirtualItem;
 import static org.junit.jupiter.api.Assertions.*;
@@ -113,8 +113,8 @@ public class PlayerVirtualItemFileDaoTest {
     public void ensureOnlyOneThreadHasAccessToSameSaveAtATime() throws InterruptedException {
         CountDownLatch latch = new CountDownLatch(1);
         long wait = Duration.ofSeconds(3).toMillis();
-        ReentrantLock lock = new ReentrantLock();
-        lock.lock();
+        ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+        lock.writeLock().lock();
 
         final PlayerVirtualItem pvi = createSamplePlayerVirtualItem();
         Thread thread = new Thread(() -> {
@@ -129,14 +129,14 @@ public class PlayerVirtualItemFileDaoTest {
         try {
             //Ensure the thread is still running since the lock hasn't been released yet
             assertTrue(thread.isAlive() && latch.getCount() == 1);
-            lock.unlock();
+            lock.writeLock().unlock();
             boolean released = latch.await(wait, TimeUnit.MILLISECONDS);//Once the thread has finished saving the data, the latch will be released
             assertTrue(released);//Make sure the work was done once the lock was released
-            assertFalse(lock.isLocked());//Make sure the lock is unlocked after work is completed
+            assertTrue(lock.writeLock().tryLock());//Make sure the lock is unlocked after work is completed
             assertFalse(dao.containsLockFor(UUID.fromString(pvi.getId().getUuid())));//Make sure the lock was removed from the map in the dao since there is no other thread holding the lock
         } finally {
             try {
-                lock.unlock();
+                lock.writeLock().unlock();
             } catch (IllegalMonitorStateException ignored) {
             }
         }

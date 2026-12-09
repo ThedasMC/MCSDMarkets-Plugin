@@ -34,7 +34,7 @@ public class PriceHistoryMapFileDao extends FileDao<Integer> implements PriceHis
                 } catch (FileNotFoundException e) {
                     return Optional.empty();
                 }
-            });
+            }, true);
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage(), e);
         }

@@ -35,7 +35,7 @@ public class PlayerVirtualItemFileDao extends FileDao<UUID> implements PlayerVir
         try {
             return runWithLock(UUID.fromString(pk.getUuid()), () -> loadPlayerVirtualItems(UUID.fromString(pk.getUuid())).stream()
                 .filter(pvi -> pvi.getId().equals(pk))
-                .findAny());
+                .findAny(), true);
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage(), e);
         }
@@ -51,7 +51,7 @@ public class PlayerVirtualItemFileDao extends FileDao<UUID> implements PlayerVir
                 .sorted(Comparator.comparing(o -> o.getId().getMaterial()))
                 .skip((long) page * pageSize)
                 .limit(pageSize + 1)//Add 1 to determine if there is a next page
-                .toList());
+                .toList(), true);
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage(), e);
         }

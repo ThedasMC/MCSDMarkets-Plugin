@@ -7,7 +7,7 @@ import com.thedasmc.mcsdmarketsplugin.model.PlayerVirtualItem;
 import jakarta.validation.ValidatorFactory;
 
 import java.util.UUID;
-import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class TestablePlayerVirtualItemFileDao extends PlayerVirtualItemFileDao {
 
@@ -15,7 +15,7 @@ public class TestablePlayerVirtualItemFileDao extends PlayerVirtualItemFileDao {
         super(plugin, gson, validatorFactory);
     }
 
-    public void save(PlayerVirtualItem playerVirtualItem, ReentrantLock lock) {
+    public void save(PlayerVirtualItem playerVirtualItem, ReentrantReadWriteLock lock) {
         locks.put(UUID.fromString(playerVirtualItem.getId().getUuid()), lock);
         super.save(playerVirtualItem);
     }

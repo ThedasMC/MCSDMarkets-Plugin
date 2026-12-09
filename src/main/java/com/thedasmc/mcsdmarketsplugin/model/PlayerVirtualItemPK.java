@@ -56,4 +56,12 @@ public class PlayerVirtualItemPK {
     public int hashCode() {
         return Objects.hash(uuid, material);
     }
+
+    @Override
+    public String toString() {
+        return "PlayerVirtualItemPK{" +
+                "uuid='" + uuid + '\'' +
+                ", material='" + material + '\'' +
+                '}';
+    }
 }
