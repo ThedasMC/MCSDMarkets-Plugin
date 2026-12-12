@@ -15,6 +15,7 @@ public enum Message {
     INVALID_TIME_UNIT("invalid-time-unit"),
     VAULT_ERROR("vault-error"),
     INSUFFICIENT_QUANTITY("insufficient-quantity"),
+    INSUFFICIENT_QUANTITY_COOLDOWN("insufficient-quantity-cooldown"),
     SAVE_ERROR("save-error"),
     NO_INVENTORY_SPACE("no-inventory-space"),
     CHECK_PRICE("check-price"),

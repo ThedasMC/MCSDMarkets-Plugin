@@ -16,7 +16,7 @@ public class WithdrawCooldownPK {
     @IsUuid
     @Column(length = 36)
     @NotEmpty(message = "uuid cannot be empty!")
-    private UUID uuid;
+    private String uuid;
 
     @IsMaterial
     @Column(length = 64)
@@ -26,11 +26,11 @@ public class WithdrawCooldownPK {
     @Column(nullable = false)
     private ZonedDateTime purchased;
 
-    public UUID getUuid() {
+    public String getUuid() {
         return uuid;
     }
 
-    public void setUuid(UUID uuid) {
+    public void setUuid(String uuid) {
         this.uuid = uuid;
     }
 

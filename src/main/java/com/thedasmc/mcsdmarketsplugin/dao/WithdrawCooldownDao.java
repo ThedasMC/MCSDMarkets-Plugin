@@ -9,6 +9,6 @@ public interface WithdrawCooldownDao {
 
     void insert(WithdrawCooldown withdrawCooldown);
 
-    int getMaterialCountUnderCooldown(UUID uuid, Material material);
+    long getMaterialCountUnderCooldown(UUID uuid, Material material);
 
 }

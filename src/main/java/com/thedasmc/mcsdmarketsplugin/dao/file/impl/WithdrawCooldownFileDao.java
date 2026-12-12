@@ -30,11 +30,11 @@ public class WithdrawCooldownFileDao extends FileDao<UUID> implements WithdrawCo
     @Override
     public void insert(WithdrawCooldown withdrawCooldown) {
         validate(withdrawCooldown);
+        UUID uuid = UUID.fromString(withdrawCooldown.getId().getUuid());
 
         try {
-            runWithLock(withdrawCooldown.getId().getUuid(), () -> {
-                WithdrawCooldownPK pk = withdrawCooldown.getId();
-                List<WithdrawCooldown> cooldowns = getByPlayerId(pk.getUuid());
+            runWithLock(uuid, () -> {
+                List<WithdrawCooldown> cooldowns = getByPlayerId(uuid);
                 boolean exists = cooldowns.stream()
                         .anyMatch(cooldown -> cooldown.getId().equals(withdrawCooldown.getId()));
 
@@ -42,7 +42,7 @@ public class WithdrawCooldownFileDao extends FileDao<UUID> implements WithdrawCo
                     throw new IllegalArgumentException("Cooldown already exists!");
 
                 cooldowns.add(withdrawCooldown);
-                saveFile(pk.getUuid(), cooldowns);
+                saveFile(uuid, cooldowns);
                 return withdrawCooldown;
             });
         } catch (Exception e) {
@@ -51,7 +51,7 @@ public class WithdrawCooldownFileDao extends FileDao<UUID> implements WithdrawCo
     }
 
     @Override
-    public int getMaterialCountUnderCooldown(UUID uuid, Material material) {
+    public long getMaterialCountUnderCooldown(UUID uuid, Material material) {
         try {
             return runWithLock(uuid, () -> {
                 ZonedDateTime now = ZonedDateTime.now();

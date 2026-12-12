@@ -3,6 +3,7 @@ package com.thedasmc.mcsdmarketsplugin.support;
 import com.thedasmc.mcsdmarketsplugin.config.SessionFactoryManager;
 import com.thedasmc.mcsdmarketsplugin.dao.PlayerVirtualItemDao;
 import com.thedasmc.mcsdmarketsplugin.dao.PriceHistoryMapDao;
+import com.thedasmc.mcsdmarketsplugin.dao.WithdrawCooldownDao;
 import jakarta.validation.ValidatorFactory;
 
 public class PersistenceManager {
@@ -12,6 +13,7 @@ public class PersistenceManager {
 
     private PlayerVirtualItemDao playerVirtualItemDao;
     private PriceHistoryMapDao priceHistoryMapDao;
+    private WithdrawCooldownDao withdrawCooldownDao;
 
     public ValidatorFactory getFileValidatorFactory() {
         return fileValidatorFactory;
@@ -43,6 +45,14 @@ public class PersistenceManager {
 
     public void setPriceHistoryMapDao(PriceHistoryMapDao priceHistoryMapDao) {
         this.priceHistoryMapDao = priceHistoryMapDao;
+    }
+
+    public WithdrawCooldownDao getWithdrawCooldownDao() {
+        return withdrawCooldownDao;
+    }
+
+    public void setWithdrawCooldownDao(WithdrawCooldownDao withdrawCooldownDao) {
+        this.withdrawCooldownDao = withdrawCooldownDao;
     }
 
     public void shutdown() {

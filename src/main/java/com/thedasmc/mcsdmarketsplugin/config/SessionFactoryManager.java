@@ -4,6 +4,7 @@ import com.mysql.cj.jdbc.Driver;
 import com.thedasmc.mcsdmarketsplugin.MCSDMarkets;
 import com.thedasmc.mcsdmarketsplugin.model.PlayerVirtualItem;
 import com.thedasmc.mcsdmarketsplugin.model.PriceHistoryMap;
+import com.thedasmc.mcsdmarketsplugin.model.WithdrawCooldown;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -27,6 +28,7 @@ public class SessionFactoryManager {
         Configuration cfg = new Configuration()
             .addAnnotatedClass(PlayerVirtualItem.class)
             .addAnnotatedClass(PriceHistoryMap.class)
+            .addAnnotatedClass(WithdrawCooldown.class)
             .setProperty("hibernate.connection.provider_class", HikariCPConnectionProvider.class.getName())
             .setProperty("hibernate.transaction.jta.platform", NoJtaPlatform.class.getName())
             .setProperty("hibernate.hikari.minimumIdle", "1")
@@ -38,7 +40,16 @@ public class SessionFactoryManager {
             .setProperty("hibernate.show_sql", "false")
             .setProperty("hibernate.hbm2ddl.auto", "update");
 
-        this.sessionFactory = cfg.buildSessionFactory();
+        //Need to mess with classloader otherwise com.thedasmc.mcsdmarketsplugin classes won't be found
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+
+        try {
+            thread.setContextClassLoader(plugin.getClass().getClassLoader());
+            this.sessionFactory = cfg.buildSessionFactory();
+        } finally {
+            thread.setContextClassLoader(original);
+        }
     }
 
     public Session openSession() {

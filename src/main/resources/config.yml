@@ -4,6 +4,12 @@
 #Register for an api key at https://thedasmc.tebex.io there is a free option
 api-key: null
 use-mysql: false
+database:
+  host: localhost
+  port: 3306
+  user: root
+  password: password
+  name: mcsdm
 #Cooldown in minutes for withdrawing items after buying.
 #If you buy an item with 1 minute remaining, you will be able to withdraw it in 1 minute still, but the items you just bought will have the cooldown.
 withdraw-cooldown: 30

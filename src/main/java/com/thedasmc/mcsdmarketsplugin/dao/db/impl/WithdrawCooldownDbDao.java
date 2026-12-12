@@ -39,16 +39,16 @@ public class WithdrawCooldownDbDao implements WithdrawCooldownDao {
     }
 
     @Override
-    public int getMaterialCountUnderCooldown(UUID uuid, Material material) {
+    public long getMaterialCountUnderCooldown(UUID uuid, Material material) {
         try (StatelessSession session = sessionFactoryManager.openReadOnlySession()) {
-            Query<Integer> query = session.createQuery(
+            Query<Long> query = session.createQuery(
                     "SELECT SUM(w.quantity) " +
                                 "FROM WithdrawCooldown w " +
                                 "WHERE w.id.uuid = :uuid " +
                                 "AND w.id.material = :material " +
-                                "AND w.id.purchased >= :cutoff", Integer.class);
+                                "AND w.id.purchased >= :cutoff", Long.class);
 
-            query.setParameter("uuid", uuid);
+            query.setParameter("uuid", uuid.toString());
             query.setParameter("material", material.name());
             query.setParameter("cutoff", ZonedDateTime.now().minusMinutes(cooldownMinutes));
             query.setMaxResults(1);

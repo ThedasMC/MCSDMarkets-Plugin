@@ -11,10 +11,13 @@ import com.thedasmc.mcsdmarketsplugin.commands.*;
 import com.thedasmc.mcsdmarketsplugin.config.SessionFactoryManager;
 import com.thedasmc.mcsdmarketsplugin.dao.PlayerVirtualItemDao;
 import com.thedasmc.mcsdmarketsplugin.dao.PriceHistoryMapDao;
+import com.thedasmc.mcsdmarketsplugin.dao.WithdrawCooldownDao;
 import com.thedasmc.mcsdmarketsplugin.dao.db.impl.PlayerVirtualItemDbDao;
 import com.thedasmc.mcsdmarketsplugin.dao.db.impl.PriceHistoryDbDao;
+import com.thedasmc.mcsdmarketsplugin.dao.db.impl.WithdrawCooldownDbDao;
 import com.thedasmc.mcsdmarketsplugin.dao.file.impl.PlayerVirtualItemFileDao;
 import com.thedasmc.mcsdmarketsplugin.dao.file.impl.PriceHistoryMapFileDao;
+import com.thedasmc.mcsdmarketsplugin.dao.file.impl.WithdrawCooldownFileDao;
 import com.thedasmc.mcsdmarketsplugin.json.PlayerVirtualItemJsonConverter;
 import com.thedasmc.mcsdmarketsplugin.listener.InventoryClickEventListener;
 import com.thedasmc.mcsdmarketsplugin.listener.InventoryCloseEventListener;
@@ -143,8 +146,9 @@ public class MCSDMarkets extends JavaPlugin {
                 this.persistenceManager.setSessionFactoryManager(sessionFactoryManager);
                 this.persistenceManager.setPlayerVirtualItemDao(new PlayerVirtualItemDbDao(sessionFactoryManager));
                 this.persistenceManager.setPriceHistoryMapDao(new PriceHistoryDbDao(sessionFactoryManager));
+                this.persistenceManager.setWithdrawCooldownDao(new WithdrawCooldownDbDao(this, sessionFactoryManager));
             } catch (Exception e) {
-                getLogger().log(Level.SEVERE, "Failed to initialize database connection! Are your connection details correct? Disabling plugin.");
+                getLogger().log(Level.SEVERE, "Failed to initialize database connection! Are your connection details correct? Disabling plugin.", e);
                 Bukkit.getPluginManager().disablePlugin(this);
             }
         } else {
@@ -161,6 +165,7 @@ public class MCSDMarkets extends JavaPlugin {
             this.persistenceManager.setFileValidatorFactory(validatorFactory);
             this.persistenceManager.setPlayerVirtualItemDao(new PlayerVirtualItemFileDao(this, gson, validatorFactory));
             this.persistenceManager.setPriceHistoryMapDao(new PriceHistoryMapFileDao(this, gson, validatorFactory));
+            this.persistenceManager.setWithdrawCooldownDao(new WithdrawCooldownFileDao(this, gson, validatorFactory));
         }
     }
 
@@ -193,6 +198,7 @@ public class MCSDMarkets extends JavaPlugin {
         commandManager.registerDependency(GUISupport.class, this.guiSupport);
         commandManager.registerDependency(PlayerVirtualItemDao.class, this.persistenceManager.getPlayerVirtualItemDao());
         commandManager.registerDependency(PriceHistoryMapDao.class, this.persistenceManager.getPriceHistoryMapDao());
+        commandManager.registerDependency(WithdrawCooldownDao.class, this.persistenceManager.getWithdrawCooldownDao());
         commandManager.registerDependency(SellInventoryManager.class, this.sellInventoryManager);
         commandManager.registerDependency(TaskQueueRunner.class, this.taskQueueRunner);
 

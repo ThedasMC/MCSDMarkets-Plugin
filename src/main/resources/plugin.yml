@@ -5,3 +5,10 @@ main: com.thedasmc.mcsdmarketsplugin.MCSDMarkets
 author: tchristofferson
 depend:
   - Vault
+libraries:
+  - org.hibernate:hibernate-core:6.6.17.Final
+  - org.hibernate.orm:hibernate-hikaricp:6.6.17.Final
+  - org.hibernate:hibernate-validator:8.0.2.Final
+  - com.mysql:mysql-connector-j:9.3.0
+  - jakarta.validation:jakarta.validation-api:3.0.2
+  - org.jfree:jfreechart:1.5.6

@@ -7,6 +7,7 @@ invalid-quantity: '&c[MCSDMarkets]Quantity must be > 0!'
 invalid-time-unit: '&c[MCSDMarkets]Invalid time unit!'
 vault-error: '&c[MCSDMarkets]{error}'
 insufficient-quantity: '&c[MCSDMarkets]You don''t have enough of that item!'
+insufficient-quantity-cooldown: '&c[MCSDMarkets]You don''t have enough of that item due to cooldown! Available to withdraw: {quantity}'
 save-error: '&c[MCSDMarkets]Failed to save: {error}'
 no-inventory-space: '&c[MCSDMarkets]Your inventory is full!'
 

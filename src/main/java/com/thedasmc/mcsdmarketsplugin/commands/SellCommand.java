@@ -30,6 +30,8 @@ import java.util.UUID;
 import static com.thedasmc.mcsdmarketsplugin.support.Constants.BASE_COMMAND;
 import static com.thedasmc.mcsdmarketsplugin.support.Constants.BUY_COMMAND_PERMISSION;
 
+//TODO: Dao methods should use try catch
+//TODO: Subtract quantity from withdrawCooldown
 @CommandAlias(BASE_COMMAND)
 public class SellCommand extends BaseCommand {
 

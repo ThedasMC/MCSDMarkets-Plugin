@@ -13,8 +13,11 @@ import com.thedasmc.mcsdmarketsapi.response.wrapper.CreateTransactionResponseWra
 import com.thedasmc.mcsdmarketsapi.response.wrapper.ItemResponseWrapper;
 import com.thedasmc.mcsdmarketsplugin.MCSDMarkets;
 import com.thedasmc.mcsdmarketsplugin.dao.PlayerVirtualItemDao;
+import com.thedasmc.mcsdmarketsplugin.dao.WithdrawCooldownDao;
 import com.thedasmc.mcsdmarketsplugin.model.PlayerVirtualItem;
 import com.thedasmc.mcsdmarketsplugin.model.PlayerVirtualItemPK;
+import com.thedasmc.mcsdmarketsplugin.model.WithdrawCooldown;
+import com.thedasmc.mcsdmarketsplugin.model.WithdrawCooldownPK;
 import com.thedasmc.mcsdmarketsplugin.support.Constants;
 import com.thedasmc.mcsdmarketsplugin.support.ItemUtil;
 import com.thedasmc.mcsdmarketsplugin.support.messages.Message;
@@ -27,6 +30,7 @@ import org.bukkit.entity.Player;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
@@ -43,6 +47,7 @@ public class BuyCommand extends BaseCommand {
     @Dependency private MCSDMarketsAPI mcsdMarketsAPI;
     @Dependency private Economy economy;
     @Dependency private PlayerVirtualItemDao playerVirtualItemDao;
+    @Dependency private WithdrawCooldownDao withdrawCooldownDao;
     @Dependency private TaskQueueRunner taskQueueRunner;
 
     @Subcommand("buy")
@@ -60,6 +65,7 @@ public class BuyCommand extends BaseCommand {
         }
 
         Material material = optionalMaterial.get();
+        int cooldownMinutes = plugin.getConfig().getInt("withdraw-cooldown", 0);
 
         taskQueueRunner.scheduleAsyncTask(new BSAsyncTask(plugin) {
             @Override
@@ -150,6 +156,7 @@ public class BuyCommand extends BaseCommand {
                         }
                     });
 
+                    undoPlayerVirtualItem(pk, quantity);
                     return;
                 }
 
@@ -163,10 +170,43 @@ public class BuyCommand extends BaseCommand {
                         }
                     });
 
+                    undoPlayerVirtualItem(pk, quantity);
                     return;
                 }
 
+                if (cooldownMinutes > 0) {
+                    WithdrawCooldownPK withdrawCooldownPK = new WithdrawCooldownPK();
+                    withdrawCooldownPK.setUuid(playerId.toString());
+                    withdrawCooldownPK.setMaterial(material.name());
+                    withdrawCooldownPK.setPurchased(createTransactionResponseWrapper.getSuccessfulResponse().getExecuted().atZone(ZoneId.systemDefault()));
+
+                    WithdrawCooldown cooldown = new WithdrawCooldown();
+                    cooldown.setId(withdrawCooldownPK);
+                    cooldown.setQuantity(quantity);
+
+                    try {
+                        withdrawCooldownDao.insert(cooldown);
+                    } catch (Exception e) {
+                        player.sendMessage(Message.SAVE_ERROR.getText(new MessageVariable(Placeholder.ERROR, e.getMessage())));
+                        undoPlayerVirtualItem(pk, quantity);
+                        return;
+                    }
+                }
+
                 player.sendMessage(Message.PURCHASE.getText(new MessageVariable(Placeholder.ITEM, material.name()), new MessageVariable(Placeholder.PRICE, cost.toPlainString())));
+            }
+        });
+    }
+
+    private void undoPlayerVirtualItem(PlayerVirtualItemPK pk, int quantity) {
+        playerVirtualItemDao.findById(pk).ifPresent(pvi -> {
+            int newQuantity = pvi.getQuantity() - quantity;
+
+            if (newQuantity <= 0) {
+                playerVirtualItemDao.delete(pvi);
+            } else {
+                pvi.setQuantity(newQuantity);
+                playerVirtualItemDao.save(pvi);
             }
         });
     }

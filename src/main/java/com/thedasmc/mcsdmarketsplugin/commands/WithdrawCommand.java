@@ -7,11 +7,14 @@ import com.tchristofferson.betterscheduler.BSCallable;
 import com.tchristofferson.betterscheduler.TaskQueueRunner;
 import com.thedasmc.mcsdmarketsplugin.MCSDMarkets;
 import com.thedasmc.mcsdmarketsplugin.dao.PlayerVirtualItemDao;
+import com.thedasmc.mcsdmarketsplugin.dao.WithdrawCooldownDao;
 import com.thedasmc.mcsdmarketsplugin.model.PlayerVirtualItem;
 import com.thedasmc.mcsdmarketsplugin.model.PlayerVirtualItemPK;
 import com.thedasmc.mcsdmarketsplugin.support.Constants;
 import com.thedasmc.mcsdmarketsplugin.support.ItemUtil;
 import com.thedasmc.mcsdmarketsplugin.support.messages.Message;
+import com.thedasmc.mcsdmarketsplugin.support.messages.MessageVariable;
+import com.thedasmc.mcsdmarketsplugin.support.messages.Placeholder;
 import jakarta.persistence.OptimisticLockException;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -30,6 +33,7 @@ public class WithdrawCommand extends BaseCommand {
 
     @Dependency private MCSDMarkets plugin;
     @Dependency private PlayerVirtualItemDao playerVirtualItemDao;
+    @Dependency private WithdrawCooldownDao withdrawCooldownDao;
     @Dependency private TaskQueueRunner taskQueueRunner;
 
     @Subcommand("withdraw")
@@ -46,6 +50,7 @@ public class WithdrawCommand extends BaseCommand {
         }
 
         Material material = optionalMaterial.get();
+        boolean withdrawCooldownsEnabled = plugin.getConfig().getInt("withdraw-cooldown", 0) > 0;
 
         taskQueueRunner.scheduleAsyncTask(new BSAsyncTask(plugin) {
             @Override
@@ -56,6 +61,16 @@ public class WithdrawCommand extends BaseCommand {
                 if (optionalPlayerVirtualItem.isEmpty() || optionalPlayerVirtualItem.get().getQuantity() < quantity) {
                     player.sendMessage(Message.INSUFFICIENT_QUANTITY.getText());
                     return;
+                }
+
+                if (withdrawCooldownsEnabled) {
+                    long materialCountUnderCooldown = withdrawCooldownDao.getMaterialCountUnderCooldown(player.getUniqueId(), material);
+                    long availableForWithdrawal = optionalPlayerVirtualItem.get().getQuantity() - materialCountUnderCooldown;
+
+                    if (availableForWithdrawal < quantity) {
+                        player.sendMessage(Message.INSUFFICIENT_QUANTITY_COOLDOWN.getText(new MessageVariable(Placeholder.QUANTITY, String.valueOf(availableForWithdrawal))));
+                        return;
+                    }
                 }
 
                 PlayerVirtualItem playerVirtualItem = optionalPlayerVirtualItem.get();
